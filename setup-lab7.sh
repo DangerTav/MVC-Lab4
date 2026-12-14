@@ -14,12 +14,14 @@ if ! command -v dotnet >/dev/null 2>&1; then
   exit 1
 fi
 
-# Lab 6/7 uses EF Core 10 global tools; there is no local tool manifest.
-if dotnet tool list --global | grep -q 'dotnet-ef'; then
-  dotnet tool update --global dotnet-ef --version "10.0.*"
-else
-  dotnet tool install --global dotnet-ef --version "10.0.*"
-fi
+# Lab 6 uses the .NET 10 EF Core and MVC scaffolding global tools.
+for tool in dotnet-ef dotnet-aspnet-codegenerator; do
+  if dotnet tool list --global | grep -q "$tool"; then
+    dotnet tool update --global "$tool" --version "10.0.*"
+  else
+    dotnet tool install --global "$tool" --version "10.0.*"
+  fi
+done
 
 # Add the global tool path for this run and future interactive shells.
 if [[ -f "$HOME/.bashrc" ]] && ! grep -Fq 'export PATH="$HOME/.dotnet/tools:$PATH"' "$HOME/.bashrc"; then
