@@ -1,0 +1,57 @@
+name: MVC application build
+
+on:
+  push:
+    branches:
+      - lab7-completion
+  pull_request:
+    branches:
+      - main
+      - lab7-completion
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore packages
+        run: dotnet restore MvcMovie/MvcMovie.csproj
+
+      - name: Build
+        run: dotnet build MvcMovie/MvcMovie.csproj --no-restore
+
+      - name: Install EF Core CLI
+        run: |
+          dotnet tool install --global dotnet-ef --version "10.0.*"
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Create and apply SQLite migration
+        run: |
+          dotnet ef migrations add InitialCreate --project MvcMovie/MvcMovie.csproj
+          dotnet ef database update --project MvcMovie/MvcMovie.csproj
+
+      - name: Smoke-test the Movies page
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run --no-build --no-launch-profile --project MvcMovie/MvcMovie.csproj --urls http://127.0.0.1:5000 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:5000/Movies > /tmp/movies.html; then
+              break
+            fi
+            sleep 2
+          done
+
+          grep -q "When Harry Met Sally" /tmp/movies.html
+          grep -q "Ghostbusters" /tmp/movies.html
+          grep -q "Release Date" /tmp/movies.html
