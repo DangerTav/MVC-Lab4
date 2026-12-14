@@ -29,3 +29,37 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* Movie App theme additions. Keep the starter template's keyboard focus styles. */
+body {
+  margin-bottom: 70px;
+  color: #233247;
+  background: #f8fafc;
+}
+
+.navbar-brand {
+  color: #174b78 !important;
+  font-weight: 700;
+}
+
+h1, h2, h3, h4 {
+  color: #174b78;
+}
+
+.table {
+  background: #fff;
+}
+
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  white-space: normal;
+  line-height: 1.5;
+  background: #fff;
+}
+
+.field-validation-error,
+.validation-summary-errors {
+  color: #b42318;
+}
