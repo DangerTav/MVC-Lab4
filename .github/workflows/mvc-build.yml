@@ -9,6 +9,9 @@ on:
       - main
       - lab7-completion
 
+permissions:
+  contents: write
+
 jobs:
   build-and-smoke-test:
     runs-on: ubuntu-latest
@@ -32,10 +35,25 @@ jobs:
           dotnet tool install --global dotnet-ef --version "10.0.*"
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
-      - name: Create and apply SQLite migration
+      - name: Create migration when it does not exist
         run: |
-          dotnet ef migrations add InitialCreate --project MvcMovie/MvcMovie.csproj
-          dotnet ef database update --project MvcMovie/MvcMovie.csproj
+          if [ ! -f MvcMovie/Migrations/MvcMovieContextModelSnapshot.cs ]; then
+            dotnet ef migrations add InitialCreate --project MvcMovie/MvcMovie.csproj
+          fi
+
+      - name: Apply SQLite migration
+        run: dotnet ef database update --project MvcMovie/MvcMovie.csproj
+
+      - name: Commit generated migration to the lab branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/lab7-completion'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add MvcMovie/Migrations
+          if ! git diff --cached --quiet; then
+            git commit -m "Add InitialCreate SQLite migration"
+            git push origin HEAD:lab7-completion
+          fi
 
       - name: Smoke-test the Movies page
         shell: bash
