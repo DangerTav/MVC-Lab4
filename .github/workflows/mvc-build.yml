@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - lab7-completion
+      - lab9-contoso-university
   pull_request:
     branches:
       - main
@@ -73,3 +74,49 @@ jobs:
           grep -q "When Harry Met Sally" /tmp/movies.html
           grep -q "Ghostbusters" /tmp/movies.html
           grep -q "Release Date" /tmp/movies.html
+
+      - name: Restore Contoso University
+        run: dotnet restore ContosoUniversity/ContosoUniversity.csproj
+
+      - name: Build Contoso University
+        run: dotnet build ContosoUniversity/ContosoUniversity.csproj --no-restore
+
+      - name: Smoke-test Contoso University and seeded database
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd ContosoUniversity
+          dotnet run --no-build --no-launch-profile --urls http://127.0.0.1:5001 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:5001/ > /tmp/contoso-home.html; then
+              break
+            fi
+            sleep 2
+          done
+
+          grep -q "Contoso University" /tmp/contoso-home.html
+
+          python3 - <<'PY'
+          import sqlite3
+
+          connection = sqlite3.connect("ContosoUniversity.db")
+          expected = {
+              "students": ("SELECT COUNT(*) FROM Student", 8),
+              "courses": ("SELECT COUNT(*) FROM Course", 7),
+              "enrollments": ("SELECT COUNT(*) FROM Enrollment", 12),
+              "null grades": ("SELECT COUNT(*) FROM Enrollment WHERE Grade IS NULL", 3),
+          }
+
+          for label, (query, expected_count) in expected.items():
+              actual_count = connection.execute(query).fetchone()[0]
+              print(f"{label}: {actual_count}")
+              if actual_count != expected_count:
+                  raise SystemExit(
+                      f"Expected {expected_count} {label}, got {actual_count}"
+                  )
+
+          connection.close()
+          PY
