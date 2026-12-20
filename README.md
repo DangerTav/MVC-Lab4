@@ -76,3 +76,10 @@ git push origin lab7-completion
 ```
 
 The supplied solution branch is `lab7-completion`; create a pull request or merge it after reviewing the diff. Do not commit the local SQLite database. Migration source files should be committed.
+
+## Lab 9 — Contoso University
+
+The separate `ContosoUniversity` project follows the ACSC384 Lab 9 guide. It includes the Home page and navigation, Student/Course/Enrollment models, an Entity Framework Core SQLite context, and the sample database initializer.
+
+See [README-Lab9.md](README-Lab9.md) for run instructions and database verification. The original `MvcMovie` project for Labs 4–7 is kept separate and unchanged.
+

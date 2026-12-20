@@ -485,3 +485,11 @@ $RECYCLE.BIN/
 MvcMovie/MvcMovie.db
 MvcMovie/MvcMovie.db-shm
 MvcMovie/MvcMovie.db-wal
+
+# SQLite databases generated locally by the lab applications
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.db.bak
+
